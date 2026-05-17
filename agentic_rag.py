@@ -13,6 +13,9 @@ from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.tools import tool
 
+from langchain_core.prompts import ChatPromptTemplate
+
+
 # New agent creation
 from langchain.agents import create_agent
 
@@ -108,13 +111,24 @@ Respond with a JSON object containing 'tasks' (list) and 'reasoning'."""
     return chain.invoke({"query": query})
 
 
+# Define system prompts
+transformer_system = """You are a planning expert that decomposes complex queries 
+into dependent subtasks. Break down the query, identify dependencies, and create 
+a clear execution plan."""
+
+rag_system = """You are a RAG specialist focused on the private enterprise knowledge base.
+Retrieve relevant documents and reason step-by-step from them."""
+
+web_system = """You are a web search specialist. Use external search tools to find 
+up-to-date information."""
+
 # ========================= AGENTS =========================
 def create_rag_agent():
     return create_agent(
         model=llm,
         tools=[vectorstore_search],
         name="rag_agent",
-        prompt="You are an expert enterprise RAG agent. Always use the vectorstore_search tool."
+        system_prompt=rag_system
     )
 
 def create_web_agent():
@@ -122,7 +136,7 @@ def create_web_agent():
         model=llm,
         tools=[tavily_tool],
         name="web_agent",
-        prompt="You are a web research specialist. Use Tavily for external information."
+        system_prompt=web_system
     )
 
 def create_transformer_agent():
@@ -130,7 +144,7 @@ def create_transformer_agent():
         model=llm,
         tools=[create_execution_plan],
         name="transformer_agent",
-        prompt="You are a planning expert. Always use create_execution_plan tool to decompose queries."
+        system_prompt=transformer_system
     )
 
 
@@ -220,7 +234,7 @@ workflow.add_edge("reflection", END)
 
 # Compile
 checkpointer = MemorySaver()
-app = workflow.compile(checkpointer=checkpointer, recursion_limit=100)
+app = workflow.compile(checkpointer=checkpointer)
 
 
 # ========================= RUN =========================
@@ -231,7 +245,7 @@ if __name__ == "__main__":
     
     result = app.invoke({
         "messages": [HumanMessage(content=query)]
-    }, config={"configurable": {"thread_id": "test-run-1"}})
+    }, config={"configurable": {"thread_id": "test-run-1"}, "recursion_limit": 100})
 
     print("\n" + "="*70)
     print("✅ FINAL ANSWER:")
