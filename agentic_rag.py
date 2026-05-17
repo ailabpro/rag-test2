@@ -111,7 +111,7 @@ Respond with a JSON object containing 'tasks' (list) and 'reasoning'."""
 # ========================= AGENTS =========================
 def create_rag_agent():
     return create_agent(
-        llm=llm,
+        model=llm,
         tools=[vectorstore_search],
         name="rag_agent",
         prompt="You are an expert enterprise RAG agent. Always use the vectorstore_search tool."
@@ -119,7 +119,7 @@ def create_rag_agent():
 
 def create_web_agent():
     return create_agent(
-        llm=llm,
+        model=llm,
         tools=[tavily_tool],
         name="web_agent",
         prompt="You are a web research specialist. Use Tavily for external information."
@@ -127,7 +127,7 @@ def create_web_agent():
 
 def create_transformer_agent():
     return create_agent(
-        llm=llm,
+        model=llm,
         tools=[create_execution_plan],
         name="transformer_agent",
         prompt="You are a planning expert. Always use create_execution_plan tool to decompose queries."
